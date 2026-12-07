@@ -49,7 +49,7 @@ jobs:
   # CGO_ENABLED=0 stubs) so a broken release build is caught before a cut.
   release-build:
     timeout-minutes: 25
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
     - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       with:
@@ -71,9 +71,10 @@ jobs:
         version: "~> v2"
         args: build --snapshot --clean
 
-    - name: Smoke-test the darwin binary
+    - name: Smoke-test the native darwin binary
       run: |
-        BIN=$(ls dist/darwin-cgo_darwin_arm64*/xurl)
+        native_arch=$(go env GOHOSTARCH)
+        BIN=$(ls dist/darwin-cgo_darwin_"$native_arch"*/xurl)
         "$BIN" version
         # The real chat client's help must load, not the stub message.
         if "$BIN" chat 2>&1 | grep -q "not available in this build"; then
